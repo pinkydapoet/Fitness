@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bữa ăn - Clove</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/meal.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="desktop-body dark-theme">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <div class="logo-container">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H8v-2h3V7h2v4h3v2h-3v4h-2z"/></svg>
+                </div>
+                <span class="header-title">Clove</span>
+            </div>
+            <span class="header-subtitle">{{ user.get_role_display() }}</span>
+        </div>
+
+        <div class="sidebar-profile">
+            <img src="{{ user.get_avatar_url() }}" alt="Avatar" class="sidebar-avatar">
+            <div class="sidebar-profile-info">
+                <span class="sidebar-profile-name">{{ user.username }}</span>
+                <span class="sidebar-profile-status">Đã kích hoạt <span class="status-dot"></span></span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('index') }}" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Dashboard
+            </a>
+            <a href="{{ url_for('meals_page') }}" class="nav-item active">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18"></path><path d="M3 12h18"></path><path d="M3 19h18"></path></svg>
+                Bữa ăn
+            </a>
+            <a href="{{ url_for('chat') }}" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                AI Dinh Dưỡng
+            </a>
+            <a href="{{ url_for('profile') }}" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Hồ sơ
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="main-header">
+            <div class="header-left">
+                <h2>Bữa ăn</h2>
+                <p>Theo dõi và quản lý bữa ăn hàng ngày</p>
+            </div>
+            <div class="header-right">
+                <div class="date-picker-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Hôm nay
+                </div>
+                <a href="{{ url_for('chat') }}" class="button primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Thêm món ăn
+                </a>
+            </div>
+        </header>
+
+        <div class="meal-dashboard-grid">
+            <div class="left-col">
+                <section class="calorie-summary-card">
+                    <div class="card-top">
+                        <h3>Calorie hôm nay</h3>
+                        <p>Bạn đang đi đúng hướng!</p>
+                    </div>
+                    <div class="card-main-stat">
+                        <span class="big-num">{{ total_calories|int }}</span>
+                        <span class="target-num">/ {{ user.target_calories|int }} kcal</span>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill dynamic-width" data-width="{{ (total_calories / user.target_calories * 100)|int }}"></div>
+                        </div>
+                    </div>
+
+                    <div class="card-stats-row">
+                        <div class="stat-box">
+                            <label>Còn lại</label>
+                            <span>{{ (user.target_calories - total_calories)|int }} kcal</span>
+                        </div>
+                        <div class="stat-box">
+                            <label>Đã ăn</label>
+                            <span>{{ total_calories|int }} kcal</span>
+                        </div>
+                        <div class="stat-box">
+                            <label>Mục tiêu</label>
+                            <span>{{ user.target_calories|int }} kcal</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="widget nutrient-widget">
+                    <div class="widget-header">
+                        <h3>Tóm tắt dinh dưỡng</h3>
+                    </div>
+                    <div class="nutrient-list">
+                        <div class="nutrient-item">
+                            <div class="nut-info">
+                                <span>Carbs</span>
+                                <span>{{ macros.carbs|int }}g / {{ macro_targets.carbs|int }}g</span>
+                            </div>
+                            <div class="nut-progress-bg">
+                                <div class="nut-progress-fill blue dynamic-width" data-width="{{ (macros.carbs / macro_targets.carbs * 100)|int }}"></div>
+                            </div>
+                        </div>
+                        <div class="nutrient-item">
+                            <div class="nut-info">
+                                <span>Protein</span>
+                                <span>{{ macros.protein|int }}g / {{ macro_targets.protein|int }}g</span>
+                            </div>
+                            <div class="nut-progress-bg">
+                                <div class="nut-progress-fill orange dynamic-width" data-width="{{ (macros.protein / macro_targets.protein * 100)|int }}"></div>
+                            </div>
+                        </div>
+                        <div class="nutrient-item">
+                            <div class="nut-info">
+                                <span>Fat</span>
+                                <span>{{ macros.fat|int }}g / {{ macro_targets.fat|int }}g</span>
+                            </div>
+                            <div class="nut-progress-bg">
+                                <div class="nut-progress-fill yellow dynamic-width" data-width="{{ (macros.fat / macro_targets.fat * 100)|int }}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="widget">
+                    <div class="widget-header">
+                        <h3>Phân bố calorie</h3>
+                    </div>
+                    <div class="chart-container-donut">
+                        <canvas id="mealPageDonutChart"></canvas>
+                    </div>
+                    <div class="chart-legend-row">
+                         <div class="legend-item"><span class="dot morning"></span>Sáng</div>
+                         <div class="legend-item"><span class="dot noon"></span>Trưa</div>
+                         <div class="legend-item"><span class="dot evening"></span>Tối</div>
+                         <div class="legend-item"><span class="dot snack"></span>Snack</div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="right-col">
+                <div class="quick-actions-row">
+                    <a href="{{ url_for('chat') }}" class="quick-card">
+                        <div class="quick-icon camera">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                        </div>
+                        <div class="quick-text">
+                            <h4>Chụp ảnh món ăn</h4>
+                            <span>AI sẽ nhận diện</span>
+                        </div>
+                    </a>
+                    <div class="quick-card">
+                        <div class="quick-icon barcode">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></svg>
+                        </div>
+                        <div class="quick-text">
+                            <h4>Quét mã vạch</h4>
+                            <span>Thêm nhanh</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="meal-list-grid">
+                    <div class="meal-group-card">
+                        <div class="meal-header morning">
+                            <div class="mh-left">
+                                <div class="mh-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></div>
+                                <span>Bữa sáng</span>
+                            </div>
+                            <span class="mh-cal">{{ meals.morning.calories|int }} kcal</span>
+                        </div>
+                        <div class="meal-items">
+                            {% for item in meals.morning.values() %}
+                            <div class="food-row">
+                                <div class="food-icon-placeholder">🍔</div>
+                                <div class="food-info">
+                                    <h4>{{ item.food_eaten }}</h4>
+                                    <p>{{ item.calories|int }} kcal</p>
+                                </div>
+                                <button class="more-btn">⋮</button>
+                            </div>
+                            {% else %}
+                            <div class="empty-meal">Chưa có món ăn</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="meal-group-card">
+                        <div class="meal-header noon">
+                            <div class="mh-left">
+                                <div class="mh-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2"></path><path d="M12 21v2"></path><path d="M4.22 4.22l1.42 1.42"></path><path d="M18.36 18.36l1.42 1.42"></path><path d="M1 12h2"></path><path d="M21 12h2"></path><path d="M4.22 19.78l1.42-1.42"></path><path d="M18.36 5.64l1.42-1.42"></path></svg></div>
+                                <span>Bữa trưa</span>
+                            </div>
+                            <span class="mh-cal">{{ meals.noon.calories|int }} kcal</span>
+                        </div>
+                        <div class="meal-items">
+                            {% for item in meals.noon.items %}
+                            <div class="food-row">
+                                <div class="food-icon-placeholder">🍱</div>
+                                <div class="food-info">
+                                    <h4>{{ item.food_eaten }}</h4>
+                                    <p>{{ item.calories|int }} kcal</p>
+                                </div>
+                                <button class="more-btn">⋮</button>
+                            </div>
+                            {% else %}
+                            <div class="empty-meal">Chưa có món ăn</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="meal-group-card">
+                        <div class="meal-header evening">
+                            <div class="mh-left">
+                                <div class="mh-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></div>
+                                <span>Bữa tối</span>
+                            </div>
+                            <span class="mh-cal">{{ meals.evening.calories|int }} kcal</span>
+                        </div>
+                        <div class="meal-items">
+                            {% for item in meals.evening.items %}
+                            <div class="food-row">
+                                <div class="food-icon-placeholder">🥗</div>
+                                <div class="food-info">
+                                    <h4>{{ item.food_eaten }}</h4>
+                                    <p>{{ item.calories|int }} kcal</p>
+                                </div>
+                                <button class="more-btn">⋮</button>
+                            </div>
+                            {% else %}
+                            <div class="empty-meal">Chưa có món ăn</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                     <div class="meal-group-card">
+                        <div class="meal-header snack">
+                            <div class="mh-left">
+                                <div class="mh-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                                <span>Snack</span>
+                            </div>
+                            <span class="mh-cal">{{ meals.snack.calories|int }} kcal</span>
+                        </div>
+                        <div class="meal-items">
+                            {% for item in meals.snack.items %}
+                            <div class="food-row">
+                                <div class="food-icon-placeholder">🍎</div>
+                                <div class="food-info">
+                                    <h4>{{ item.food_eaten }}</h4>
+                                    <p>{{ item.calories|int }} kcal</p>
+                                </div>
+                                <button class="more-btn">⋮</button>
+                            </div>
+                            {% else %}
+                            <div class="empty-meal">Chưa có món ăn</div>
+                            {% endfor %}
+                            <a href="{{ url_for('chat') }}" class="add-snack-btn">+ Thêm snack</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script id="meal-data" type="application/json">
+        {{ {
+            'morning': meals.morning.calories,
+            'noon': meals.noon.calories,
+            'evening': meals.evening.calories,
+            'snack': meals.snack.calories
+        } | tojson }}
+    </script>
+    <script src="{{ url_for('static', filename='js/meal.js') }}"></script>
+    <div id="mealModal" class="modal" style="display:none; position:fixed; z-index:100; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.5);">
+    <div class="modal-content" style="background:#1e2126; margin:10% auto; padding:20px; width:400px; border-radius:12px; color:white;">
+        <span class="close" onclick="document.getElementById('mealModal').style.display='none'" style="float:right; cursor:pointer; font-size:24px;">&times;</span>
+        
+        <h2 style="color:#ff8e3c">Thêm món ăn mới</h2>
+        
+        <form action="{{ url_for('add_meal') }}" method="POST" enctype="multipart/form-data">
+            <label>Bữa ăn:</label>
+            <select name="meal_type" id="modal_meal_type" style="width:100%; padding:8px; margin-bottom:10px; border-radius:5px;">
+                <option value="morning">Bữa sáng</option>
+                <option value="lunch">Bữa trưa</option>
+                <option value="dinner">Bữa tối</option>
+                <option value="snack">Snack</option>
+            </select>
+
+            <label>Tên món:</label>
+            <input type="text" name="name" required placeholder="Phở bò" style="width:100%; padding:8px; margin-bottom:10px; border-radius:5px;">
+
+            <label>Calo (kcal):</label>
+            <input type="number" name="calories" required placeholder="350" style="width:100%; padding:8px; margin-bottom:10px; border-radius:5px;">
+            
+            <label>Đơn vị (1 tô, 100g...):</label>
+            <input type="text" name="unit" placeholder="1 tô" style="width:100%; padding:8px; margin-bottom:10px; border-radius:5px;">
+
+            <label>Ảnh món ăn:</label>
+            <input type="file" name="image" accept="image/*" style="margin-bottom:15px;">
+
+            <button type="submit" style="width:100%; background:#ff8e3c; color:white; padding:10px; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">
+                Lưu món ăn
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openAddModal(mealType) {
+        document.getElementById('mealModal').style.display = 'block';
+        document.getElementById('modal_meal_type').value = mealType;
+    }
+</script>
+</body>
+</html>
